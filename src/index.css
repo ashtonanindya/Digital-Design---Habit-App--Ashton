@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Space Grotesk", sans-serif;
+  
+  --color-brand-surface: #FFFDF9;
+  --color-brand-primary: #4A3C31;
+  --color-brand-secondary: #E6915B;
+  --color-brand-accent: #FAF6EE;
+
+  /* Custom palette matching the image prompt perfectly */
+  --color-bg-base: #FAF6EE;
+  --color-text-dark: #3C2F2F;
+  --color-border-dark: #4A3C31;
+  --color-accent-gold: #E6915B;
+  --color-cream-card: #FFFDF9;
+  --color-accent-terracotta: #C4642C;
+  
+  /* Map Tailwind colors to cozy autumn palette */
+  --color-indigo-50: #FAF5EE;
+  --color-indigo-100: #E6DFD3;
+  --color-indigo-150: #D8CEBE;
+  --color-indigo-200: #CBBFA8;
+  --color-indigo-500: #6B5B4C;
+  --color-indigo-600: #4A3C31;
+  --color-indigo-700: #3C2F2F;
+  --color-indigo-850: #2C1F1F;
+  
+  --color-emerald-50: #F3F7EC;
+  --color-emerald-100: #DCE5CC;
+  --color-emerald-200: #B7C99B;
+  --color-emerald-500: #6B824C;
+  --color-emerald-600: #546B34;
+  
+  --color-slate-50: #FAF5EE;
+  --color-slate-100: #EBDDC2;
+  --color-slate-200: #D7C6A3;
+  --color-slate-300: #BDA981;
+  --color-slate-400: #937F5D;
+  --color-slate-500: #6F5E45;
+  --color-slate-600: #4E412F;
+  --color-slate-700: #3C2F2F;
+  --color-slate-800: #302424;
+  --color-slate-900: #251B1B;
+}
+
+/* Base resets & transitions with the warm theme */
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-color: #FAF6EE;
+  color: #3C2F2F;
+}
+
+.font-display {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.font-body {
+  font-family: "Inter", sans-serif;
+}
+
+.font-label {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* Active micro-interactions tap effect rule */
+.active-press {
+  transition: transform 100ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+.active-press:active {
+  transform: scale(0.96);
+}
+
+@keyframes drift {
+  0% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.04) translate(-3px, -2px); }
+  100% { transform: scale(1) translate(0, 0); }
+}
+
+@keyframes floatParticles {
+  0% { transform: translateY(10px) translateX(0px); opacity: 0; }
+  50% { opacity: 0.7; }
+  100% { transform: translateY(-40px) translateX(15px); opacity: 0; }
+}
+
+@keyframes sunbeams {
+  0%, 100% { opacity: 0.25; transform: rotate(0deg) scale(1); }
+  50% { opacity: 0.45; transform: rotate(1deg) scale(1.05); }
+}
+
+/* Elegant back and forth grazing/walking route inside forest coordinates (viewbox 400x230) */
+@keyframes deerWalk {
+  0% { transform: translate(120px, 95px) scaleX(-1); }
+  45% { transform: translate(250px, 120px) scaleX(-1); }
+  50% { transform: translate(250px, 120px) scaleX(1); }
+  95% { transform: translate(90px, 105px) scaleX(1); }
+  100% { transform: translate(120px, 95px) scaleX(-1); }
+}
+
+@keyframes deerBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+@keyframes happyJump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-15px) scale(0.85, 1.15); }
+  50% { transform: translateY(-18px) scale(1.05, 0.95); }
+  80% { transform: translateY(0) scale(1.1, 0.85); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-drift {
+  animation: drift 25s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-float-particle-1 {
+  animation: floatParticles 8s ease-in-out infinite;
+}
+
+.animate-float-particle-2 {
+  animation: floatParticles 11s ease-in-out infinite;
+}
+
+.animate-float-particle-3 {
+  animation: floatParticles 6s ease-in-out infinite;
+}
+
+.animate-sunbeams {
+  animation: sunbeams 10s ease-in-out infinite;
+  transform-origin: top left;
+}
+
+.animate-deer-walk {
+  animation: deerWalk 22s ease-in-out infinite;
+  transform-origin: 30px 30px;
+}
+
+.animate-deer-bob {
+  animation: deerBob 1.6s ease-in-out infinite;
+}
+
+.animate-wiggle {
+  animation: wiggle 0.4s ease-in-out;
+  transform-origin: bottom center;
+}
+
+.animate-happy-jump {
+  animation: happyJump 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-origin: bottom center;
+}
+
+/* Autumn low-poly sways and pops */
+@keyframes windSway {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  50% { transform: rotate(2deg) skewX(1.5deg); }
+}
+.animate-wind-sway {
+  animation: windSway 5s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes animalGrazing {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(1.5px) rotate(-4deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(2px) rotate(3deg); }
+}
+.animate-grazing {
+  animation: animalGrazing 6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes walkingBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-5px) scale(0.96, 1.04); }
+}
+.animate-walking-bounce {
+  animation: walkingBounce 0.22s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes floatRise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  15% { transform: translateY(-15px) scale(1.15); opacity: 1; }
+  85% { transform: translateY(-35px) scale(1); opacity: 1; }
+  100% { transform: translateY(-45px) scale(0.85); opacity: 0; }
+}
+.animate-float-rise {
+  animation: floatRise 1.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes driftLeaf {
+  0% { transform: translate(-40px, -40px) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.7; }
+  85% { opacity: 0.7; }
+  100% { transform: translate(320px, 140px) rotate(270deg); opacity: 0; }
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+  50% { transform: translateY(-15px) scale(1.1); opacity: 0.8; }
+}
+.animate-drift-leaf {
+  animation: driftLeaf 12s linear infinite;
+}
+.animate-drift-leaf-slow {
+  animation: driftLeaf 18s linear infinite;
+}
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+

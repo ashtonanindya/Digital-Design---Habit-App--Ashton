@@ -1,0 +1,10 @@
+{
+  "name": "Brainwork",
+  "description": "Inspired by low-poly botanical geometry, Brainwork gamifies daily habits into a flourishing digital forest garden with dynamic quests, companions, and boss battles.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

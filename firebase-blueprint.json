@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with gamified level progress, streaks, seeds, and UI configuration.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique Google identity." },
+        "name": { "type": "string", "description": "Human displays name." },
+        "memberSince": { "type": "string", "description": "Date of initial registration." },
+        "xp": { "type": "integer", "description": "Current cumulative XP." },
+        "seeds": { "type": "integer", "description": "Current accumulated botanical seeds wallet." },
+        "streak": { "type": "integer", "description": "Current active daily habit streak." },
+        "perfectDays": { "type": "integer", "description": "Count of completely cleared daily task lists." },
+        "isCloudBackupActive": { "type": "boolean", "description": "Indicates active persistent cloud syncing." },
+        "bentoLayout": { "type": "boolean", "description": "Custom UI styling configuration choice." }
+      },
+      "required": ["uid", "name", "memberSince", "xp", "seeds", "streak", "perfectDays", "isCloudBackupActive", "bentoLayout"]
+    },
+    "ForestPlant": {
+      "title": "ForestPlant",
+      "description": "Information about a physical plant within the low-poly garden clearing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique plant document identifier." },
+        "type": { "type": "string", "enum": ["conifer", "shrub", "fern", "flower"] },
+        "name": { "type": "string", "description": "Visible display species name." },
+        "x": { "type": "number", "description": "Relative percentage placement X-coordinate (0-100)." },
+        "y": { "type": "number", "description": "Relative percentage placement Y-coordinate (0-100)." },
+        "purity": { "type": "number", "description": "Level of growth purity / stage level (0.0 to 1.0)." }
+      },
+      "required": ["id", "type", "name", "x", "y", "purity"]
+    },
+    "ShopItem": {
+      "title": "ShopItem",
+      "description": "Upgrades or companion status purchased or buyable in the clearing shop.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Item template identifier." },
+        "name": { "type": "string", "description": "Name of shop item." },
+        "cost": { "type": "number", "description": "Cost in seeds." },
+        "description": { "type": "string", "description": "Description of botanical item characteristics." },
+        "icon": { "type": "string", "description": "Lucide icon designation." },
+        "bought": { "type": "boolean", "description": "Indicates if unlocked and available." },
+        "category": { "type": "string", "enum": ["plant", "fertilizer", "garden_item", "companion"] }
+      },
+      "required": ["id", "name", "cost", "description", "icon", "bought", "category"]
+    },
+    "BossState": {
+      "title": "BossState",
+      "description": "Corrupted weed presence currently active in the user's clearing.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the boss beast." },
+        "hp": { "type": "number", "description": "Current calculated health points." },
+        "maxHp": { "type": "number", "description": "Maximum base HP points." }
+      },
+      "required": ["name", "hp", "maxHp"]
+    },
+    "QuestTask": {
+      "title": "QuestTask",
+      "description": "Individual task inside the user's active daily Scholarly Pursuit quest list.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "description": "Task sequence sorting ID." },
+        "text": { "type": "string", "description": "Title text of task." },
+        "status": { "type": "string", "enum": ["locked", "active", "completed"] },
+        "description": { "type": "string", "description": "Full contextual focus requirements." }
+      },
+      "required": ["id", "text", "status", "description"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User master profile documents to track general stats and configurations."
+    },
+    "/users/{userId}/plants/{plantId}": {
+      "schema": "ForestPlant",
+      "description": "Planted entities belonging to a specific user garden clearing."
+    },
+    "/users/{userId}/shopItems/{itemId}": {
+      "schema": "ShopItem",
+      "description": "Unlocked shop inventory objects belonging to a specific user."
+    },
+    "/users/{userId}/bossState/current": {
+      "schema": "BossState",
+      "description": "Active obstacle boss weeding stage state for the user clearing."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": "QuestTask",
+      "description": "Active tracking quests tasks belonging to the user."
+    }
+  }
+}

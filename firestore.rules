@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Rule 1)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Pervasive hard global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser(userId) {
+      return isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Pillar 2: User Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.uid is string && data.uid.size() <= 64 && data.uid == request.auth.uid &&
+             data.name is string && data.name.size() <= 128 &&
+             data.memberSince is string && data.memberSince.size() <= 64 &&
+             data.xp is int && data.xp >= 0 &&
+             data.seeds is int && data.seeds >= 0 &&
+             data.streak is int && data.streak >= 0 &&
+             data.perfectDays is int && data.perfectDays >= 0 &&
+             data.isCloudBackupActive is bool &&
+             data.bentoLayout is bool;
+    }
+
+    function isValidForestPlant(data) {
+      return data.id is string && data.id.size() <= 64 &&
+             data.type is string && (data.type == 'conifer' || data.type == 'shrub' || data.type == 'fern' || data.type == 'flower') &&
+             data.name is string && data.name.size() <= 128 &&
+             (data.x is int || data.x is float) && data.x >= 0.0 && data.x <= 100.0 &&
+             (data.y is int || data.y is float) && data.y >= 0.0 && data.y <= 100.0 &&
+             (data.purity is int || data.purity is float) && data.purity >= 0.0 && data.purity <= 1.0;
+    }
+
+    function isValidShopItem(data) {
+      return data.id is string && data.id.size() <= 64 &&
+             data.name is string && data.name.size() <= 128 &&
+             (data.cost is int || data.cost is float) && data.cost >= 0.0 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.icon is string && data.icon.size() <= 64 &&
+             data.bought is bool &&
+             data.category is string && (data.category == 'plant' || data.category == 'fertilizer' || data.category == 'garden_item' || data.category == 'companion');
+    }
+
+    function isValidBossState(data) {
+      return data.name is string && data.name.size() <= 128 &&
+             (data.hp is int || data.hp is float) && data.hp >= 0.0 &&
+             (data.maxHp is int || data.maxHp is float) && data.maxHp >= 0.0;
+    }
+
+    function isValidQuestTask(data) {
+      return data.id is int &&
+             data.text is string && data.text.size() <= 128 &&
+             data.status is string && (data.status == 'locked' || data.status == 'active' || data.status == 'completed') &&
+             data.description is string && data.description.size() <= 500;
+    }
+
+    // Collections matches
+    match /users/{userId} {
+      allow get: if isSignedIn() && userId == request.auth.uid;
+      allow create: if isVerifiedUser(userId) && isValidUserProfile(incoming());
+      allow update: if isVerifiedUser(userId) && isValidUserProfile(incoming()) && (
+        // Action 1: Toggle UI Choices
+        (incoming().diff(existing()).affectedKeys().hasOnly(['bentoLayout', 'isCloudBackupActive'])) ||
+        // Action 2: Progress update attributes
+        (incoming().diff(existing()).affectedKeys().hasOnly(['xp', 'seeds', 'streak', 'perfectDays']))
+      ) && (incoming().uid == existing().uid) && (incoming().memberSince == existing().memberSince);
+      allow delete: if false;
+
+      // Sub-collections under User Profile
+      match /plants/{plantId} {
+        allow get, list: if isSignedIn() && userId == request.auth.uid;
+        allow create: if isVerifiedUser(userId) && isValidId(plantId) && isValidForestPlant(incoming());
+        allow update: if isVerifiedUser(userId) && isValidId(plantId) && isValidForestPlant(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['purity'])
+        ) && (incoming().id == existing().id) && (incoming().type == existing().type);
+        allow delete: if isVerifiedUser(userId) && isValidId(plantId);
+      }
+
+      match /shopItems/{itemId} {
+        allow get, list: if isSignedIn() && userId == request.auth.uid;
+        allow create: if isVerifiedUser(userId) && isValidId(itemId) && isValidShopItem(incoming());
+        allow update: if isVerifiedUser(userId) && isValidId(itemId) && isValidShopItem(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['bought'])
+        ) && (incoming().id == existing().id);
+        allow delete: if isVerifiedUser(userId) && isValidId(itemId);
+      }
+
+      match /bossState/current {
+        allow get: if isSignedIn() && userId == request.auth.uid;
+        allow create: if isVerifiedUser(userId) && isValidBossState(incoming());
+        allow update: if isVerifiedUser(userId) && isValidBossState(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['hp', 'name', 'maxHp'])
+        );
+        allow delete: if isVerifiedUser(userId);
+      }
+
+      match /tasks/{taskId} {
+        allow get, list: if isSignedIn() && userId == request.auth.uid;
+        allow create: if isVerifiedUser(userId) && isValidId(taskId) && isValidQuestTask(incoming());
+        allow update: if isVerifiedUser(userId) && isValidId(taskId) && isValidQuestTask(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        ) && (incoming().id == existing().id);
+        allow delete: if isVerifiedUser(userId) && isValidId(taskId);
+      }
+    }
+  }
+}
